@@ -15251,6 +15251,14 @@ spec:
                       description: The name of the secret that stores the ssl certificate for secure rgw connections
                       nullable: true
                       type: string
+                    sslReloadInterval:
+                      description: |-
+                        The interval at which the RGW beast frontend reloads the SSL certificate and private key from disk.
+                        Setting this to `0s` disables certificate hot-reloading.
+                        Durations are truncated to whole seconds, e.g. `1m1s999ms` to `61s`.
+                        If not specified, the Ceph default is used (currently disabled).
+                        This option requires Ceph Squid v19.2.4+ or Tentacle v20.2.6+.
+                      type: string
                   type: object
                 healthCheck:
                   description: The RGW health probes

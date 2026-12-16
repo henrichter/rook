@@ -2185,6 +2185,14 @@ type GatewaySpec struct {
 	// +optional
 	SSLCertificateRef string `json:"sslCertificateRef,omitempty"`
 
+	// The interval at which the RGW beast frontend reloads the SSL certificate and private key from disk.
+	// Setting this to `0s` disables certificate hot-reloading.
+	// Durations are truncated to whole seconds, e.g. `1m1s999ms` to `61s`.
+	// If not specified, the Ceph default is used (currently disabled).
+	// This option requires Ceph Squid v19.2.4+ or Tentacle v20.2.6+.
+	// +optional
+	SSLReloadInterval *metav1.Duration `json:"sslReloadInterval,omitempty"`
+
 	// The name of the secret that stores custom ca-bundle with root and intermediate certificates.
 	// +nullable
 	// +optional

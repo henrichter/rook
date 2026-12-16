@@ -101,6 +101,23 @@ func TestPortString(t *testing.T) {
 	assert.Equal(t, "port=8080", result)
 }
 
+func TestPortStringSSLReloadInterval(t *testing.T) {
+	cfg := newConfig(t)
+	cfg.store.Spec.Gateway.SecurePort = 443
+	cfg.store.Spec.Gateway.SSLCertificateRef = "some-k8s-key-secret"
+
+	// When unset, the SSL reload option is not added to the frontend config
+	assert.Equal(t, "ssl_port=443 ssl_certificate=/etc/ceph/private/rgw-cert.pem", cfg.portString())
+
+	// A zero interval explicitly disables hot-reloading
+	cfg.store.Spec.Gateway.SSLReloadInterval = &metav1.Duration{}
+	assert.Equal(t, "ssl_port=443 ssl_certificate=/etc/ceph/private/rgw-cert.pem ssl_reload=0", cfg.portString())
+
+	// Durations are truncated to whole seconds
+	cfg.store.Spec.Gateway.SSLReloadInterval = &metav1.Duration{Duration: time.Hour + time.Minute + time.Second + 999*time.Millisecond}
+	assert.Equal(t, "ssl_port=443 ssl_certificate=/etc/ceph/private/rgw-cert.pem ssl_reload=3661", cfg.portString())
+}
+
 func TestRgwFrontendStr(t *testing.T) {
 	// No Security set
 	cfg := newConfig(t)
